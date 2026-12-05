@@ -1,3 +1,5 @@
+> **Note:** This is a fork of [oxidecomputer/sshauth](https://github.com/oxidecomputer/sshauth) that maintains Windows support.
+
 # sshauth: a library for SSH key based authentication tokens
 
 The **sshauth** library produces and verifies ephemeral bearer tokens signed by
