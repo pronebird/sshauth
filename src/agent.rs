@@ -4,7 +4,7 @@
 
 use anyhow::{bail, Result};
 use bytes::{Buf, BufMut, BytesMut};
-use ssh_encoding::Decode;
+use ssh_encoding::{Decode, Decoder};
 use ssh_key::{PublicKey, Signature};
 #[cfg(windows)]
 use std::time::Duration;
@@ -231,9 +231,9 @@ impl PartialMessage {
                             );
                         }
 
-                        let sig = Signature::decode(
-                            &mut self.buf.get(0..len).unwrap(),
-                        )?;
+                        let mut decoder =
+                            Decoder::from_bytes(self.buf.get(0..len).unwrap())?;
+                        let sig = Signature::decode(&mut decoder)?;
                         self.buf.advance(len);
 
                         self.state =
@@ -340,8 +340,9 @@ mod test {
 
         println!("keys = {keys:#?}");
 
-        if let Some(pk) =
-            keys.iter().find(|key| key.comment().starts_with("PIV_slot_9A"))
+        if let Some(pk) = keys
+            .iter()
+            .find(|key| AsRef::<str>::as_ref(key.comment()).starts_with("PIV_slot_9A"))
         {
             println!(
                 "fp = {}",
@@ -357,8 +358,9 @@ mod test {
 
         let keys = list_keys(&authsock).await.unwrap();
 
-        let pk = if let Some(pk) =
-            keys.iter().find(|key| key.comment().starts_with("PIV_slot_9A"))
+        let pk = if let Some(pk) = keys
+            .iter()
+            .find(|key| AsRef::<str>::as_ref(key.comment()).starts_with("PIV_slot_9A"))
         {
             println!(
                 "fp = {}",
